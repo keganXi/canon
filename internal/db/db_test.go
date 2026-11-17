@@ -1,20 +1,19 @@
 package db 
 
 import (
-	"database/sql"
 	_ "github.com/mattn/go-sqlite3"
 	"testing"
 )
 
-func TestData(t *testing.T) {
-	db, err := sql.Open("sqlite3", "./kjv.sqlite")
+func (c *Config) TestData(t *testing.T) {
+	err := c.Open()
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	defer db.Close() 
+	defer c.db.Close() 
 
-	rows, err := db.Query("select count(*) as total from verses")
+	rows, err := c.db.Query("select count(*) as total from verses")
 	if err != nil {
 		t.Fatal(err)
 	}

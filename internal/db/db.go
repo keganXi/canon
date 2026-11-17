@@ -2,7 +2,6 @@ package db
 
 import (
 	"database/sql"
-	"log"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -12,12 +11,13 @@ type Config struct {
 }
 
 
-func (c *Config) Open() {
+func (c *Config) Open() error {
 	db, err := sql.Open("sqlite3", "./kjv.sql")
 	if err != nil {
-		log.Fatal(err)
+		return err
 	} 
 	c.db = db
+	return nil
 }
 
 
