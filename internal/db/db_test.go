@@ -1,19 +1,21 @@
 package db 
 
 import (
+	"github.com/stretchr/testify/assert"
 	_ "github.com/mattn/go-sqlite3"
 	"testing"
 )
 
-func (c *Config) TestData(t *testing.T) {
-	err := c.Open()
+
+func TestData(t *testing.T) {
+	db, err := Open()
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	defer c.db.Close() 
+	defer db.Close() 
 
-	rows, err := c.db.Query("select count(*) as total from verses")
+	rows, err := db.Query("select count(*) as total from verses")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,12 +29,15 @@ func (c *Config) TestData(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	
+	assert.Equal(t, total, 31102)
 
-	if total != 31102 {
-		t.Fatal(total)
+	chapters, err := GetChapters(db)
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	t.Log(total)
+	assert.Equal(t, len(chapters), 8)
 }
 
 

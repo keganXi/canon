@@ -5,19 +5,35 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-type Config struct {
-	db *sql.DB
-	rows sql.DB
-}
 
-
-func (c *Config) Open() error {
-	db, err := sql.Open("sqlite3", "./kjv.sql")
+func Open() (*sql.DB, error) {
+	db, err := sql.Open("sqlite3", "./kjv.sqlite")
 	if err != nil {
-		return err
+		return nil, err
 	} 
-	c.db = db
-	return nil
+	return db, nil
 }
 
+
+func GetChapters(db *sql.DB) (map[int]int, error) {
+	rows, err := db.Query("SELECT DISTINCT id, chapter FROM verses LIMIT 8")
+	if err != nil {
+		return nil, err 
+	}
+	
+	defer rows.Close()
+	
+	chapters := make(map[int]int)
+
+	for rows.Next(){
+		var id int
+		var chapter int
+		if err = rows.Scan(&id, &chapter); err != nil {
+			return nil, err
+		}
+		// add to slice
+		chapters[id] = chapter
+	}
+	return chapters, nil 
+}
 
