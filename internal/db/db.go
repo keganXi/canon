@@ -7,7 +7,7 @@ import (
 
 
 func Open() (*sql.DB, error) {
-	db, err := sql.Open("sqlite3", "./kjv.sqlite")
+	db, err := sql.Open("sqlite3", "./internal/db/kjv.sqlite")
 	if err != nil {
 		return nil, err
 	} 
