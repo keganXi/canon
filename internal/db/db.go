@@ -15,24 +15,24 @@ func Open() (*sql.DB, error) {
 }
 
 
-func GetChapters(db *sql.DB) (map[int]int, error) {
-	rows, err := db.Query("SELECT DISTINCT id, chapter FROM verses LIMIT 8")
+func GetChapters(db *sql.DB) (map[int]string, error) {
+	rows, err := db.Query("SELECT DISTINCT chapter, text FROM verses")
 	if err != nil {
 		return nil, err 
 	}
 	
 	defer rows.Close()
 	
-	chapters := make(map[int]int)
+	chapters := make(map[int]string)
 
 	for rows.Next(){
-		var id int
 		var chapter int
-		if err = rows.Scan(&id, &chapter); err != nil {
+		var text string
+		if err = rows.Scan(&chapter, &text); err != nil {
 			return nil, err
 		}
 		// add to slice
-		chapters[id] = chapter
+		chapters[chapter] = text
 	}
 	return chapters, nil 
 }

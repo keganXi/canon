@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"log"
+	"strconv"
 	_db "github.com/keganXi/canon/internal/db"
 	"charm.land/lipgloss/v2"
 	"charm.land/bubbles/v2/list"
@@ -67,10 +68,10 @@ func main() {
 	}
 
 	var items []list.Item 
-	for _, chapter := range chapters {
+	for key, val := range chapters {
 		items = append(items, item{	
-			title: string(chapter),
-			desc: "Description",
+			title: strconv.Itoa(key),
+			desc: val,
 		})
 	}
 	
