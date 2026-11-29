@@ -42,7 +42,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tea.WindowSizeMsg:
 		h, _ := docStyle.GetFrameSize()
-		m.list.SetSize(msg.Width-h, msg.Height-7)
+		m.list.SetSize(msg.Width-h, msg.Height-5)
 		m.height = msg.Height
 		m.width = msg.Width
 	}
@@ -53,8 +53,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) View() tea.View {
-	sidebar := docStyle.Width(33).Height(m.height-100).Border(lipgloss.RoundedBorder()).Padding(1).Render(m.list.View())
-	body := docStyle.Width(m.width-44).Height(m.height-2).Border(lipgloss.RoundedBorder()).Padding(1).Render("Exodus 1\n\nThese are the names...")
+	sidebar := docStyle.Width(33).Height(m.height).Render(m.list.View())
+	body := docStyle.Width(m.width-44).Height(m.height-2).Render("Exodus 1\n\nThese are the names...")
 	layout := lipgloss.JoinHorizontal(
 		lipgloss.Top,
 		sidebar,
@@ -62,6 +62,7 @@ func (m model) View() tea.View {
 	)
 	view := tea.NewView(layout)
 	view.AltScreen = true
+	view.WindowTitle = "Canon"
 	return view
 }
 
@@ -79,9 +80,10 @@ func main() {
 	}
 
 	var items []list.Item 
-	for key, _ := range books {
+	for key, val := range books {
 		items = append(items, item{	
 			title: key,
+			desc: val[:25] + "...",
 		})
 	}
 	
