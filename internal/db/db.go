@@ -7,7 +7,7 @@ import (
 
 
 func Open() (*sql.DB, error) {
-	db, err := sql.Open("sqlite3", "./internal/db/kjv.sqlite")
+	db, err := sql.Open("sqlite3", "./internal/db/kjv.db")
 	if err != nil {
 		return nil, err
 	} 
@@ -15,25 +15,25 @@ func Open() (*sql.DB, error) {
 }
 
 
-func GetChapters(db *sql.DB) (map[int]string, error) {
-	rows, err := db.Query("SELECT DISTINCT chapter, text FROM verses")
+func GetBooks(db *sql.DB) (map[string]string, error) {
+	rows, err := db.Query("SELECT DISTINCT book, content FROM bible_fts")
 	if err != nil {
 		return nil, err 
 	}
 	
 	defer rows.Close()
 	
-	chapters := make(map[int]string)
+	books := make(map[string]string)
 
 	for rows.Next(){
-		var chapter int
-		var text string
-		if err = rows.Scan(&chapter, &text); err != nil {
+		var book string
+		var content string
+		if err = rows.Scan(&book, &content); err != nil {
 			return nil, err
 		}
 		// add to slice
-		chapters[chapter] = text
+		books[book] = content
 	}
-	return chapters, nil 
+	return books, nil 
 }
 

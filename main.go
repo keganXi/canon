@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"log"
-	"strconv"
 	_db "github.com/keganXi/canon/internal/db"
 	"charm.land/lipgloss/v2"
 	"charm.land/bubbles/v2/list"
@@ -24,8 +23,11 @@ func (i item) Description() string { return i.desc }
 
 func (i item) FilterValue() string { return i.title }
 
+// track state
 type model struct {
 	list list.Model 
+	height int 
+	width int
 }
 
 func (m model) Init() tea.Cmd {
@@ -39,8 +41,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		}
 	case tea.WindowSizeMsg:
-		h, v := docStyle.GetFrameSize()
-		m.list.SetSize(msg.Width-h, msg.Height-v)
+		h, _ := docStyle.GetFrameSize()
+		m.list.SetSize(msg.Width-h, msg.Height-7)
+		m.height = msg.Height
+		m.width = msg.Width
 	}
 
 	var cmd tea.Cmd 
@@ -49,9 +53,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) View() tea.View {
-	v := tea.NewView(docStyle.Render(m.list.View()))
-	v.AltScreen = true
-	return v
+	sidebar := docStyle.Width(33).Height(m.height-100).Border(lipgloss.RoundedBorder()).Padding(1).Render(m.list.View())
+	body := docStyle.Width(m.width-44).Height(m.height-2).Border(lipgloss.RoundedBorder()).Padding(1).Render("Exodus 1\n\nThese are the names...")
+	layout := lipgloss.JoinHorizontal(
+		lipgloss.Top,
+		sidebar,
+		body,
+	)
+	view := tea.NewView(layout)
+	view.AltScreen = true
+	return view
 }
 
 func main() {
@@ -62,21 +73,21 @@ func main() {
 
 	defer db.Close()
 
-	chapters, err := _db.GetChapters(db)
+	books, err := _db.GetBooks(db)
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	var items []list.Item 
-	for key, val := range chapters {
+	for key, _ := range books {
 		items = append(items, item{	
-			title: strconv.Itoa(key),
-			desc: val,
+			title: key,
 		})
 	}
 	
 	m := model{list: list.New(items, list.NewDefaultDelegate(), 0, 0)}
-	m.list.Title = "Bible Chapters"
+	
+	m.list.Title = "Bible Books"
 
 	p := tea.NewProgram(m)
 

@@ -32,12 +32,12 @@ func TestData(t *testing.T) {
 	
 	assert.Equal(t, total, 31102)
 
-	chapters, err := GetChapters(db)
+	books, err := GetBooks(db)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	assert.Equal(t, len(chapters), 8)
+	assert.Equal(t, len(books), 8)
 }
 
 
