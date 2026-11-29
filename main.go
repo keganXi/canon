@@ -23,11 +23,13 @@ func (i item) Description() string { return i.desc }
 
 func (i item) FilterValue() string { return i.title }
 
+
 // track state
 type model struct {
 	list list.Model 
 	height int 
 	width int
+	bookSelected string
 }
 
 func (m model) Init() tea.Cmd {
@@ -45,6 +47,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.list.SetSize(msg.Width-h, msg.Height-5)
 		m.height = msg.Height
 		m.width = msg.Width
+	case tea.KeyMsg:
+		switch msg.String() {
+		case "enter":
+			selectedItem := m.list.SelectedItem()
+			chapter, ok := selectedItem.(item)
+			if !ok {
+				return m, nil 
+			}
+			m.bookSelected = chapter.title
+		}
 	}
 
 	var cmd tea.Cmd 
@@ -74,7 +86,7 @@ func main() {
 
 	defer db.Close()
 
-	books, err := _db.GetBooks(db)
+	books, err := _db.AllBooks(db)
 	if err != nil {
 		log.Fatal(err)
 	}

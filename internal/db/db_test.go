@@ -32,7 +32,7 @@ func TestData(t *testing.T) {
 	
 	assert.Equal(t, total, 31102)
 
-	books, err := GetBooks(db)
+	books, err := AllBooks(db)
 	if err != nil {
 		t.Fatal(err)
 	}
