@@ -24,7 +24,6 @@ func (i item) Description() string { return i.desc }
 func (i item) FilterValue() string { return i.title }
 
 
-// track state
 type model struct {
 	list list.Model 
 	height int 
