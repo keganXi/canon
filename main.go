@@ -23,12 +23,11 @@ func (i item) Description() string { return i.desc }
 
 func (i item) FilterValue() string { return i.title }
 
-
 type model struct {
 	list list.Model 
 	height int 
 	width int
-	bookSelected string
+	book map[string]string
 }
 
 func (m model) Init() tea.Cmd {
@@ -38,24 +37,30 @@ func (m model) Init() tea.Cmd {
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		if msg.String() == "ctrl+c" {
-			return m, tea.Quit
-		}
-	case tea.WindowSizeMsg:
-		h, _ := docStyle.GetFrameSize()
-		m.list.SetSize(msg.Width-h, msg.Height-5)
-		m.height = msg.Height
-		m.width = msg.Width
-	case tea.KeyMsg:
 		switch msg.String() {
+		case "ctrl+c":
+			return m, tea.Quit
 		case "enter":
 			selectedItem := m.list.SelectedItem()
 			chapter, ok := selectedItem.(item)
 			if !ok {
 				return m, nil 
 			}
-			m.bookSelected = chapter.title
+			app := &_db.DBConfig{}
+			app.Init()
+			db := app.GetDB()
+			defer db.Close()
+			books, err := app.GetBook(chapter.title)
+			if err != nil {
+				return m, nil
+			}
+			m.book = books
 		}
+	case tea.WindowSizeMsg:
+		h, _ := docStyle.GetFrameSize()
+		m.list.SetSize(msg.Width-h, msg.Height-5)
+		m.height = msg.Height
+		m.width = msg.Width
 	}
 
 	var cmd tea.Cmd 
@@ -65,7 +70,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m model) View() tea.View {
 	sidebar := docStyle.Width(33).Height(m.height).Render(m.list.View())
-	body := docStyle.Width(m.width-44).Height(m.height-2).Render("Exodus 1\n\nThese are the names...")
+	body := docStyle.Width(m.width-44).Height(m.height-2).Render(m.book["book"] + "\n\n" + m.book["verse"] + "\t" + m.book["content"])
 	layout := lipgloss.JoinHorizontal(
 		lipgloss.Top,
 		sidebar,
