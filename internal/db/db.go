@@ -9,10 +9,15 @@ import (
 )
 
 
+type Content struct {
+	Verse string 
+	Text string
+}
+
+
 type Book struct {
-	book string 
-	verse int 
-	content string
+	Book string 
+	Content []Content 
 }
 
 
@@ -38,33 +43,34 @@ func (c *DBConfig) Init() {
 }
 
 
-func (c *DBConfig) GetBook(v string) (map[string]string, error) {
+func (c *DBConfig) GetBook(v string) (Book, error) {
 	rows, err := c.db.Query("SELECT book, verse, content from bible_fts WHERE book = ?", v)
 	if err != nil {
-		return nil, err 
+		return Book{}, err 
 	}
 
 	defer rows.Close()
 
-	books := make(map[string]string)
+	books := Book{}
+	subContent := Content{}
 	for rows.Next() {
 		var book string 
 		var verse int 
 		var content string
 		if err = rows.Scan(&book, &verse, &content); err != nil {
-			return nil, err
+			return Book{}, err
 		}
-		books["book"] = book 
-		books["verse"] = strconv.Itoa(verse)
-		books["content"] = content 
+		books.Book = book 
+		subContent.Verse = strconv.Itoa(verse) 
+		subContent.Text = content
+		books.Content = append(books.Content, subContent)
 	}
-
 	return books, nil
 }
 
 
 func (c *DBConfig) AllBooks() (map[string]string, error) {
-	rows, err := c.db.Query("SELECT DISTINCT book, content FROM bible_fts")
+	rows, err := c.db.Query("SELECT book, content FROM bible_fts")
 	if err != nil {
 		return nil, err 
 	}

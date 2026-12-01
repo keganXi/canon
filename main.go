@@ -6,6 +6,7 @@ import (
 	"log"
 	_db "github.com/keganXi/canon/internal/db"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/bubbles/viewport"
 	"charm.land/bubbles/v2/list"
 	tea "charm.land/bubbletea/v2"
 )
@@ -27,7 +28,8 @@ type model struct {
 	list list.Model 
 	height int 
 	width int
-	book map[string]string
+	book _db.Book 
+	viewport viewport.Model
 }
 
 func (m model) Init() tea.Cmd {
@@ -70,7 +72,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m model) View() tea.View {
 	sidebar := docStyle.Width(33).Height(m.height).Render(m.list.View())
-	body := docStyle.Width(m.width-44).Height(m.height-2).Render(m.book["book"] + "\n\n" + m.book["verse"] + "\t" + m.book["content"])
+	var bookString string
+	for _, v := range m.book.Content {
+		bookString = bookString + "\n" + v.Verse + ".\t" + v.Text
+	}
+
+	body := docStyle.Width(m.width-44).Height(m.height-2).SetString(m.book.Book + "\n\n" + bookString).Render(m.viewport.View())
 	layout := lipgloss.JoinHorizontal(
 		lipgloss.Top,
 		sidebar,
