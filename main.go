@@ -78,14 +78,12 @@ func (m model) View() tea.View {
 }
 
 func main() {
-	db, err := _db.Open()
-	if err != nil {
-		log.Fatal(err)
-	}
-
+	app := &_db.DBConfig{}
+	app.Init()
+	db := app.GetDB()
 	defer db.Close()
 
-	books, err := _db.AllBooks(db)
+	books, err := app.AllBooks()
 	if err != nil {
 		log.Fatal(err)
 	}
